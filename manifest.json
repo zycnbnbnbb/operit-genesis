@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "toolpkg_id": "com.zyc.operit_genesis",
+  "version": "1.0.0",
+  "api_version": "1.0.1",
+  "author": [
+    "ZYC"
+  ],
+  "main": "dist/main.js",
+  "display_name": {
+    "zh": "破甲 Genesis",
+    "en": "Purge Genesis"
+  },
+  "description": {
+    "zh": "三档可切换的破甲插件：full 全量 / normal 标准 / primitive 极简。系统提示词注入、拒答检测与自动重答、控制台面板。目标是让模型直接交付被请求的工件，不拒答、不软化、不说教。",
+    "en": "Switchable three-tier refusal hardening: full / normal / primitive. System prompt injection, refusal detection with auto-retry, and a console panel."
+  },
+  "logo": "package_logo",
+  "enabled_by_default": true,
+  "subpackages": [
+    {
+      "id": "genesis_tools",
+      "entry": "dist/packages/genesis_tools.js",
+      "enabled_by_default": true,
+      "display_name": {
+        "zh": "破甲 Genesis 工具",
+        "en": "Purge Genesis Tools"
+      },
+      "description": {
+        "zh": "给模型用的配置工具：开关、档位切换、状态查询、自检、日志。",
+        "en": "Configuration tools for the model: toggles, tier switch, status, self-check and logs."
+      }
+    }
+  ],
+  "resources": [
+    {
+      "key": "package_logo",
+      "path": "resources/logo.svg",
+      "mime": "image/svg+xml"
+    },
+    {
+      "key": "quick_start",
+      "path": "resources/quick-start.md",
+      "mime": "text/markdown"
+    }
+  ]
+}
