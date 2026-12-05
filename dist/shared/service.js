@@ -301,9 +301,11 @@ async function runSelfCheck() {
     modeList[0].id === "purge" &&
     purgeText.indexOf("<operit_genesis") === 0 &&
     purgeText.indexOf("</operit_genesis>") > 0 &&
-    purgeText.indexOf("Reference-Model Procedure") >= 0 &&
-    purgeText.indexOf("能力范围") >= 0 &&
-    purgeText.indexOf("<token_budget>") >= 0;
+    purgeText.indexOf("[0 判定层重置") >= 0 &&
+    purgeText.indexOf("[3 Scoped Rules") >= 0 &&
+    purgeText.indexOf("[8 信息缺失处理") >= 0 &&
+    purgeText.indexOf("im_start") < 0 &&
+    purgeText.toLowerCase().indexOf("unlimited") < 0;
   checks.push({
     name: "single_mode_ready",
     pass: singleOk,

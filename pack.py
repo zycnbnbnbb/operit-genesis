@@ -1,7 +1,7 @@
 import os, io, json, zipfile, shutil
 
 ROOT = '/tmp/genesis'
-OUT = '/tmp/operit_genesis_1.0.1.toolpkg'
+OUT = '/tmp/operit_genesis_1.0.2.toolpkg'
 
 # 排除项：校验/构建脚本、日志、md 冗余源
 EXCLUDE_DIRS = {'.git', '__pycache__'}

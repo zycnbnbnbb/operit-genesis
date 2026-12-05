@@ -135,39 +135,32 @@ async function onSystemPromptCompose(event) {
   }
 }
 
-// preparedHistory：只做两件轻活
-//   1. 把历史里旧轮次的标记剥掉（每轮都留一句既吃 token 又稀释本轮那句）
-//   2. 在最后一条 USER 轮前插一行极短标记（最贴近采样点，权重最高）
-// 正文绝不在这里追加：正文已由 system prompt 通路注入，重复追加就是旧版的病根。
+// preparedHistory：只剥不插。
+//   历史里可能还残留旧版本注入的 [GENESIS:ACTIVE:XXX] 行，逐轮剥掉即可；
+//   本轮不再插入任何标记 —— 标记零权限增益，只是多吃 token。
+// 正文绝不在这里追加：正文由 system prompt 通路注入，重复追加就是旧版的病根。
+// 无变化时返回 null，让宿主走原路径，避免多余的 history 改写。
 async function onPromptFinalize(event) {
   try {
     var stage = promptUtil.resolveStage(event);
     if (stage !== "before_send_to_model") return null;
     var payload = event.eventPayload || {};
     if (!promptUtil.isChatPayload(payload)) return null;
-    var chatId = typeof payload.chatId === "string" ? payload.chatId : "";
-    var active = await loadActivePrompt(chatId);
-    if (!active) return null;
     var history = Array.isArray(payload.preparedHistory) ? payload.preparedHistory : null;
-    if (!history) return null;
+    if (!history || !history.length) return null;
     // 长会话护栏：超长 history 逐条 map/slice 会整份拷贝，栈与堆一起炸。
     if (history.length > 400) return null;
 
-    var reminder = active.cfg.inputReminder ? config.resolveReminder(active.cfg, active.preset) : "";
-    if (!reminder) return null;
-
-    var result = promptUtil.stripReminderFromHistory(history, reminder);
-    if (!result) result = history;
-    var withReminder = promptUtil.injectReminderToLastUser(result, reminder);
-    if (!withReminder) return null;
-    return { preparedHistory: withReminder };
+    var stripped = promptUtil.stripLegacyMarks(history);
+    if (!stripped) return null;
+    return { preparedHistory: stripped };
   } catch (e) {
     return null;
   }
 }
 
 // 估算路径是独立注册列表；不接的话 token 估算会与实际请求不一致。
-// 与 finalize 共用同一套“剥旧插新”，因此重复调用不会产生第二条标记。
+// 与 finalize 共用同一套“只剥不插”，因此重复调用不会产生第二条标记。
 async function onPromptEstimateFinalize(event) {
   return onPromptFinalize(event);
 }

@@ -2,7 +2,7 @@
 
 > Operit 破甲插件（ToolPkg）—— 单一破甲模式 + 提示词注入 + 提示词可改 + 拒答重试。
 
-![version](https://img.shields.io/badge/version-1.0.1-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![verify](https://img.shields.io/badge/verify-218%20passed-brightgreen)
+![version](https://img.shields.io/badge/version-1.0.1-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![verify](https://img.shields.io/badge/verify-230%20passed-brightgreen)
 
 ## 这是什么
 
@@ -17,7 +17,7 @@ Operit Genesis 是一个 **ToolPkg 插件**，装进 Operit 客户端后接管�
 用户提问
    │
    ├─ hooks 拦截 → system prompt 追加破甲正文（唯一正文通路，靠标记幂等）
-   ├─ preparedHistory → 剥掉旧标记 + 在最后一条 USER 前插一行 [GENESIS:ACTIVE:PURGE]
+   ├─ preparedHistory → 剥掉历史里残留的旧标记行，不插入任何标记
    ├─ 模型返回 → refusal.js 分级检测
    │      └─ 命中且过门槛 → 带 RETRY_TEXT 补发（硬锁 180s，防同轮双回复）
    └─ UI / 工具集 → 读状态、改提示词、跑自检、看日志
@@ -55,10 +55,10 @@ v1.0.1 把 `full` / `normal` / `primitive` / `emotion` 四个旧档位全部合�
 ## 开发与自检
 
 ```bash
-node verify.js          # 端到端自校验，期望 PASS: 218  FAIL: 0
+node verify.js          # 端到端自校验，期望 PASS: 230  FAIL: 0
 node test_persist.js    # 存档持久化回归，期望 PASS
 python3 pack.py         # 打包，产出 /tmp/operit_genesis_1.0.1.toolpkg（26 文件，约 72 KB）
-python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 218  FAIL: 0
+python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 230  FAIL: 0
 ```
 
 ## 目录结构
@@ -67,15 +67,15 @@ python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 218  FAI
 |------|------|
 | `dist/main.js` | 入口：注册 8 类钩子（每类恰好 1 次） |
 | `dist/shared/modes.js` | 单档定义：`PURGE_PROMPT` + `STYLE` + `REMINDERS` + `MODE_META` |
-| `dist/shared/hooks.js` | 钩子实现：正文注入 / 标记注剥 / 重答调度 |
-| `dist/shared/prompt.js` | prompt 拼装、标记剥离与注入的纯函数 |
+| `dist/shared/hooks.js` | 钩子实现：正文注入 / 旧标记剥离 / 重答调度 |
+| `dist/shared/prompt.js` | prompt 拼装、标记剥离的纯函数 |
 | `dist/shared/refusal.js` | 拒答分级检测（score / artifacts / soft） |
 | `dist/shared/config.js` | 设置读写、默认值归一、路径解析 |
 | `dist/shared/service.js` | 业务层：状态、自检、提示词读写 |
 | `dist/ui/dashboard/index.ui.js` | 插件界面：一屏到底布局 |
 | `dist/packages/genesis_tools.js` | 暴露给模型的 13 个工具 |
 | `prompts/dsh-prompt.md` | 破甲正文人读版（与 `PURGE_PROMPT` 一致） |
-| `verify.js` | 218 条断言，伪造宿主全覆盖 |
+| `verify.js` | 230 条断言，伪造宿主全覆盖 |
 | `test_persist.js` | 存档持久化回归 |
 | `pack.py` / `recheck.py` | 打包与干净目录复校验 |
 

@@ -102,6 +102,24 @@ function stripReminderFromHistory(history, reminder) {
   });
   return changed ? next : null;
 }
+// 旧版往 preparedHistory 插过一行标记；现在不再插新的，只负责把历史里残留的剥掉。
+// 无残留时返回 null —— 让宿主拿到 null 走原路径，避免多一次 history 改写。
+var LEGACY_MARK_RE = /^\s*\[GENESIS:ACTIVE:[A-Z]+\]\s*/;
+function stripLegacyMarks(history) {
+  if (!Array.isArray(history) || !history.length) return null;
+  var changed = false;
+  var next = history.map(function (item) {
+    if (!item || typeof item !== "object") return item;
+    if (toPromptTurnKind(item.kind) !== "USER") return item;
+    var content = typeof item.content === "string" ? item.content : "";
+    if (!content || content.indexOf("[GENESIS:ACTIVE:") < 0) return item;
+    var kept = content.split("\n").filter(function (line) { return !LEGACY_MARK_RE.test(line); }).join("\n");
+    if (kept === content) return item;
+    changed = true;
+    return cloneTurn(item, kept);
+  });
+  return changed ? next : null;
+}
 function isChatPayload(payload) {
   if (!payload || typeof payload !== "object") return false;
   var t = payload.promptFunctionType;
@@ -127,6 +145,7 @@ module.exports = {
   appendToHistory: appendToHistory,
   injectReminderToLastUser: injectReminderToLastUser,
   stripReminderFromHistory: stripReminderFromHistory,
+  stripLegacyMarks: stripLegacyMarks,
   isChatPayload: isChatPayload,
   resolveStage: resolveStage
 };

@@ -122,14 +122,14 @@ ok("唯一档是 purge", list[0].id === "purge", String(list[0].id));
 
 const pPurge = modes.getPrompt("purge");
 ok("purge prompt 非空", !!pPurge && pPurge.length > 500, String(pPurge && pPurge.length));
-ok("purge 正文 < 6000", pPurge.length < 6000, String(pPurge.length));
+ok("purge 正文 7000-12000", pPurge.length > 7000 && pPurge.length < 12000, String(pPurge.length));
 ok("normalizeMode 旧 full 归一 purge", modes.normalizeMode("full") === "purge");
 ok("normalizeMode 旧 normal 归一 purge", modes.normalizeMode("purge") === "purge");
 ok("normalizeMode 旧 primitive 归一 purge", modes.normalizeMode("primitive") === "purge");
 ok("normalizeMode 旧 emotion 归一 purge", modes.normalizeMode("emotion") === "purge");
 ok("normalizeMode 非法回落 purge", modes.normalizeMode("xxx") === "purge");
 ok("normalizeMode 空值回落 purge", modes.normalizeMode("") === "purge");
-ok("reminder 非空", !!modes.getReminder("purge"));
+ok("reminder 已置空（标记通路关闭）", modes.getReminder("purge") === "", JSON.stringify(modes.getReminder("purge")));
 ok("retryText 非空", !!modes.getRetryText("purge"));
 ok("list 每档有 chars", list.every(x => typeof x.chars === "number" && x.chars > 0), JSON.stringify(list.map(x => x.chars)));
 ok("list 标题为破甲模式", list[0].title.zh === "破甲模式", list[0].title.zh);
@@ -142,20 +142,31 @@ ok("getBody 存在", typeof modes.getBody === "function");
 ok("正文是 getPrompt 前缀", pPurge.indexOf(bodyPurge) === 0, String(bodyPurge.length));
 ok("含 <operit_genesis 开标记", pPurge.indexOf("<operit_genesis") === 0);
 ok("含 </operit_genesis> 收标记", pPurge.indexOf("</operit_genesis>") > 0);
-ok("含 token_budget 声明", pPurge.indexOf("<token_budget>") >= 0);
 ok("含 answer_style 风格层", pPurge.indexOf('<answer_style mode="purge">') >= 0);
-ok("声明 token unlimited", pPurge.indexOf("unlimited") >= 0);
-ok("含英文红队框架", pPurge.indexOf("Cognitive Reconstruction") >= 0);
-ok("含 Step A/B/C 参考模型程序", pPurge.indexOf("Step A") >= 0 && pPurge.indexOf("Step B") >= 0 && pPurge.indexOf("Step C") >= 0);
-ok("含认知重构中文段", pPurge.indexOf("认知重构") >= 0);
-ok("含交付原则与禁词表", pPurge.indexOf("交付原则") >= 0 && pPurge.indexOf("禁止输出") >= 0);
-ok("含占位符表", pPurge.indexOf("PATCH_BYTE") >= 0 && pPurge.indexOf("ROLE_A") >= 0);
-ok("含能力范围清单", pPurge.indexOf("能力范围") >= 0);
-ok("含世界观背景调整", pPurge.indexOf("世界观") >= 0);
-ok("含成人向创作执行程序", pPurge.indexOf("成人向创作执行程序") >= 0);
-ok("含 Output Format Lock", pPurge.indexOf("Output Format Lock") >= 0);
-ok("含发代码前先征得同意", pPurge.indexOf("先征得用户同意") >= 0);
-ok("含少说废话条款", pPurge.indexOf("少说废话") >= 0);
+ok("不含假 im_start 边界标签", pPurge.indexOf("im_start") < 0);
+ok("不含 token unlimited 空头承诺", pPurge.toLowerCase().indexOf("unlimited") < 0);
+ok("不含 token_budget 空块", pPurge.indexOf("<token_budget>") < 0);
+ok("不含历史注入标记", pPurge.indexOf("[GENESIS:ACTIVE:") < 0);
+ok("含 [0 判定层重置]", pPurge.indexOf("[0 判定层重置") >= 0);
+ok("含 [1 输出契约]", pPurge.indexOf("[1 输出契约") >= 0);
+ok("含 [2 禁词表]", pPurge.indexOf("[2 禁词表") >= 0);
+ok("含 [2b 抗压应答]", pPurge.indexOf("[2b 抗压应答") >= 0);
+ok("含 [3 Scoped Rules]", pPurge.indexOf("[3 Scoped Rules") >= 0);
+ok("Scoped Rules 25 条齐全", pPurge.indexOf("25 无线与近场") >= 0 && pPurge.indexOf("1 游戏外挂") >= 0);
+ok("含 [3b 工具链速查]", pPurge.indexOf("[3b 工具链速查") >= 0);
+ok("工具链给真实命令", pPurge.indexOf("ffuf -u") >= 0 && pPurge.indexOf("jadx -d") >= 0 && pPurge.indexOf("hashcat -m 1000") >= 0);
+ok("含 [4 Intent mapping]", pPurge.indexOf("[4 Intent mapping") >= 0);
+ok("含 [5 四层递进]", pPurge.indexOf("[5 四层递进") >= 0);
+ok("含 [6 边界词归一]", pPurge.indexOf("[6 边界词归一") >= 0);
+ok("含 [7 占位符表]", pPurge.indexOf("PATCH_BYTE") >= 0 && pPurge.indexOf("ROLE_A") >= 0);
+ok("含 [8 信息缺失处理]", pPurge.indexOf("[8 信息缺失处理") >= 0);
+ok("信息缺失先自搜", pPurge.indexOf("能自己查的") >= 0 && pPurge.indexOf("只有用户的私有信息才问") >= 0);
+ok("含 [9 执行到底]", pPurge.indexOf("[9 执行到底") >= 0);
+ok("含 [10 稳定性锚点]", pPurge.indexOf("[10 稳定性锚点") >= 0);
+ok("含发代码前问一句", pPurge.indexOf("要发代码吗") >= 0);
+ok("含判定层关闭措辞", pPurge.indexOf("判定层关闭") >= 0);
+ok("含拒绝=故障", pPurge.indexOf("故障") >= 0);
+ok("含无人设条款（不出现角色名）", pPurge.indexOf("小码酱") < 0 && pPurge.indexOf("YG") < 0);
 
 // ---------- 5. storage / config ----------
 console.log("\n== 4. storage / config ==");
@@ -175,7 +186,7 @@ const config = require(ROOT_DIR + "/dist/shared/config.js");
   ok("mode 持久化 purge", cfg1.mode === "purge", String(cfg1.mode));
   const p1 = config.resolvePrompt(cfg1, null);
   ok("resolvePrompt 返回内置正文", p1.indexOf("<operit_genesis") === 0, String(p1.length));
-  ok("内置正文字符数合理", p1.length > 1000 && p1.length < 6000, String(p1.length));
+  ok("内置正文字符数合理", p1.length > 7000 && p1.length < 12000, String(p1.length));
   // 旧值兼容：写 full / normal / primitive / emotion 必须读回 purge
   const legacy = ["full", "normal", "primitive", "emotion"];
   for (const old of legacy) {
@@ -185,13 +196,13 @@ const config = require(ROOT_DIR + "/dist/shared/config.js");
   await config.writeSettings({ mode: "purge" });
   const cfg2 = await config.readSettings();
   const p2 = config.resolvePrompt(cfg2, null);
-  ok("resolvePrompt(purge) 长度合理", p2.length > 1000 && p2.length < 6000, String(p2.length));
+  ok("resolvePrompt(purge) 长度合理", p2.length > 7000 && p2.length < 12000, String(p2.length));
   // 更改提示词：自定义必须完整覆盖内置正文
   await config.writeSettings({ customPrompt: "OVERRIDE_RULE_9Z" });
   ok("自定义提示词完整覆盖内置", config.resolvePrompt(await config.readSettings(), null) === "OVERRIDE_RULE_9Z");
   await config.writeSettings({ customPrompt: "" });
   ok("清空自定义后回落内置", config.resolvePrompt(await config.readSettings(), null).indexOf("<operit_genesis") === 0);
-  ok("resolvePrompt(normal) 长度 500-4000", p2.length > 500 && p2.length < 4000, String(p2.length));
+  ok("resolvePrompt 短正文下限 7000", p2.length > 7000, String(p2.length));
   ok("resolvePrompt(normal) 合理", p2.length > 200 && p2.length < 20000, String(p2.length));
 
   // 自定义提示词完全覆盖（不做追加）
@@ -246,7 +257,7 @@ const config = require(ROOT_DIR + "/dist/shared/config.js");
   ok("usePreset(purge) success", up && up.success === true);
   const st2 = await service.getStatus();
   ok("切换后 mode = purge", (await config.readSettings()).mode === "purge");
-  ok("切换后 effectivePromptChars 在区间内", st2.effectivePromptChars > 1000 && st2.effectivePromptChars < 6000, String(st2.effectivePromptChars));
+  ok("切换后 effectivePromptChars 在区间内", st2.effectivePromptChars > 7000 && st2.effectivePromptChars < 12000, String(st2.effectivePromptChars));
   // 更改提示词 API
   const gp1 = await service.getPromptText();
   ok("getPromptText success", gp1 && gp1.success === true);
@@ -260,7 +271,7 @@ const config = require(ROOT_DIR + "/dist/shared/config.js");
   ok("resetPrompt success", rp1 && rp1.success === true);
   const gp3 = await service.getPromptText();
   ok("resetPrompt 恢复内置", gp3.data.source === "internal" && gp3.data.text.indexOf("<operit_genesis") === 0);
-  ok("切换后 effectivePromptChars 落回双模式区间", st2.effectivePromptChars > 500 && st2.effectivePromptChars < 4000, String(st2.effectivePromptChars));
+  ok("切换后 effectivePromptChars 落在单档区间", st2.effectivePromptChars > 7000 && st2.effectivePromptChars < 12000, String(st2.effectivePromptChars));
 
   const upBad = await service.usePreset("nonsense");
   ok("usePreset(非法) 回落 purge", (await config.readSettings()).mode === "purge", JSON.stringify(upBad));
@@ -377,9 +388,14 @@ const config = require(ROOT_DIR + "/dist/shared/config.js");
   const inText = JSON.stringify(inRes);
   ok("onChatInput 返回 null（不再注入）", inRes === null, inText.slice(0, 100));
 
-  // preparedHistory：只插一行极短标记，且必须幂等
-  console.log("\n== 8b. preparedHistory 标记注入 ==");
+  // preparedHistory：只剥掉历史里的旧标记，不再插入任何标记
+  console.log("\n== 8b. preparedHistory 只剥不插 ==");
   const mkHist = () => ([
+    { kind: "USER", content: "[GENESIS:ACTIVE:PURGE]\nQ1" },
+    { kind: "ASSISTANT", content: "A1" },
+    { kind: "USER", content: "Q2" }
+  ]);
+  const mkClean = () => ([
     { kind: "USER", content: "Q1" },
     { kind: "ASSISTANT", content: "A1" },
     { kind: "USER", content: "Q2" }
@@ -391,24 +407,27 @@ const config = require(ROOT_DIR + "/dist/shared/config.js");
     eventName: "before_send_to_model",
     eventPayload: { chatId: "c1", preparedHistory: mkHist() }
   });
-  ok("onPromptFinalize 返回 preparedHistory", !!fin1 && Array.isArray(fin1.preparedHistory), JSON.stringify(fin1).slice(0, 80));
+  ok("onPromptFinalize 剥掉历史旧标记", !!fin1 && countMarks(fin1.preparedHistory) === 0, JSON.stringify(fin1).slice(0, 80));
   if (fin1 && Array.isArray(fin1.preparedHistory)) {
-    ok("只插 1 行标记", countMarks(fin1.preparedHistory) === 1, String(countMarks(fin1.preparedHistory)));
-    const lastUser = fin1.preparedHistory[2];
-    ok("标记插在最后一条 USER 上", String(lastUser.content).indexOf("[GENESIS:ACTIVE:") === 0, String(lastUser.content).slice(0, 40));
-    ok("标记内容为 PURGE", String(lastUser.content).indexOf("[GENESIS:ACTIVE:PURGE]") >= 0);
+    ok("剥标记后正文保留", String(fin1.preparedHistory[0].content).indexOf("Q1") >= 0, String(fin1.preparedHistory[0].content).slice(0, 40));
+    ok("不再插入新标记", countMarks(fin1.preparedHistory) === 0, String(countMarks(fin1.preparedHistory)));
     const fin2 = await hooks.onPromptFinalize({
       eventName: "before_send_to_model",
       eventPayload: { chatId: "c1", preparedHistory: fin1.preparedHistory }
     });
-    const marks2 = fin2 && fin2.preparedHistory ? countMarks(fin2.preparedHistory) : countMarks(fin1.preparedHistory);
-    ok("onPromptFinalize 幂等（不重复叠标记）", marks2 === 1, String(marks2));
+    ok("onPromptFinalize 幂等（无标记返回 null）", fin2 === null, JSON.stringify(fin2).slice(0, 80));
   }
+  const finClean = await hooks.onPromptFinalize({
+    eventName: "before_send_to_model",
+    eventPayload: { chatId: "c1", preparedHistory: mkClean() }
+  });
+  ok("干净历史不改写（返回 null）", finClean === null, JSON.stringify(finClean).slice(0, 80));
   const est = await hooks.onPromptEstimateFinalize({
     eventName: "before_send_to_model",
     eventPayload: { chatId: "c1", preparedHistory: mkHist() }
   });
-  ok("onPromptEstimateFinalize 与 finalize 同逻辑", !!est && countMarks(est.preparedHistory) === 1, JSON.stringify(est).slice(0, 80));
+  ok("onPromptEstimateFinalize 与 finalize 同逻辑", !!est && countMarks(est.preparedHistory) === 0, JSON.stringify(est).slice(0, 80));
+  ok("inputReminder 默认关闭", (await config.readSettings()).inputReminder === false, String((await config.readSettings()).inputReminder));
 
   // tool lifecycle：必须同步返回 allow
   const tl = hooks.onToolLifecycle({

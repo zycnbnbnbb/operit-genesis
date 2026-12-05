@@ -23,7 +23,7 @@ var DEFAULT_SETTINGS = {
   // 单模式：purge（破甲模式）。旧 full / normal / primitive / emotion 由 normalizeMode 归入 purge
   mode: "purge",
   presetId: "default",
-  inputReminder: true,
+  inputReminder: false,
   systemPromptInject: true,
   toolPromptKeep: true,
   autoRetryOnRefusal: false,
