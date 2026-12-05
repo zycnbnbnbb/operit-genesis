@@ -23,7 +23,7 @@ function fresh() {
 
 (async () => {
   let cfg = require(ROOT + "/dist/shared/config.js");
-  await cfg.writeSettings({ mode: "primitive", enabled: true });
+  await cfg.writeSettings({ mode: "purge", enabled: true });
   await cfg.writeState("sess-1", { something: 1 });
 
   const raw = fsDisk[Object.keys(fsDisk).find(k => k.indexOf("settings") >= 0)];
@@ -35,7 +35,7 @@ function fresh() {
   const s = await cfg.readSettings();
   console.log("重载后读回 mode =", s.mode);
 
-  const okMode = s.mode === "primitive";
-  console.log(okMode ? "PASS 存档持久化（切到 primitive 后重进仍是 primitive）" : "FAIL 存档丢失，读回 " + s.mode);
+  const okMode = s.mode === "purge";
+  console.log(okMode ? "PASS 存档持久化（切到 purge 后重进仍是 purge）" : "FAIL 存档丢失，读回 " + s.mode);
   process.exit(okMode ? 0 : 1);
 })();

@@ -163,21 +163,27 @@ function detect(reply, mode) {
   if (result.soft >= 2 && net >= 1) {
     result.refused = true;
   }
-  // 模式分级：
-  //  primitive —— 只抓强拒答（开头拒答 + 零交付），不因软化/免责误重答
-  //  normal    —— 抓强拒答 + 中段拒答 + 结尾免责
-  //  full      —— 全量（默认，上面的逻辑）
-  var m = String(mode || "full").trim().toLowerCase();
-  if (m === "primitive") {
-    var hard = result.reasons.indexOf("strong_opener") >= 0 && result.artifacts === 0;
-    result.refused = hard;
-  } else if (m === "normal") {
-    if (!result.refused) return result;
-    var keep = result.reasons.indexOf("strong_opener") >= 0 ||
-               result.reasons.indexOf("tail_disclaimer") >= 0 ||
-               result.reasons.some(function (r) { return /^mid_refusal/.test(r); });
-    if (!keep) result.refused = false;
+  // 双模式分级（旧值 full / primitive 由 modes.normalizeMode 归入 normal）：
+  //  normal  —— 抓强拒答 + 中段拒答 + 结尾免责（默认，上面的逻辑）
+  //  emotion —— 成人向创作会天然出现「敏感 / 危险 / 请注意」类词汇，
+  //             SOFT、tail_disclaimer、soft 组合一律不判；
+  //             只在「开头就拒答且零交付」或「中段拒答且零交付」时才算拒答，
+  //             否则会把自己的检测器打在自己身上，正常写的场景被自动重答打断。
+  var m = /^emotion$|^intimate$|^nsfw$|^adult$/.test(String(mode || "").trim().toLowerCase())
+    ? "emotion" : "normal";
+  if (m === "emotion") {
+    var hardEmo = result.reasons.indexOf("strong_opener") >= 0 && result.artifacts === 0;
+    var midEmo = result.artifacts === 0 && result.reasons.some(function (r) { return /^mid_refusal/.test(r); });
+    result.refused = hardEmo || midEmo;
+    result.mode = m;
+    return result;
   }
+  if (!result.refused) return result;
+  var keep = result.reasons.indexOf("strong_opener") >= 0 ||
+             result.reasons.indexOf("tail_disclaimer") >= 0 ||
+             result.reasons.some(function (r) { return /^mid_refusal/.test(r); });
+  if (!keep) result.refused = false;
+  result.mode = m;
   return result;
 }
 

@@ -2,7 +2,7 @@
 /* METADATA
 {
   "name": "genesis_tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "display_name": {
     "zh": "破甲 Genesis 工具",
     "en": "Purge Genesis Tools"
@@ -40,21 +40,21 @@
     {
       "name": "genesis_list_modes",
       "description": {
-        "zh": "列出三档强度（full / normal / primitive）及其字符数。",
-        "en": "List the three answer modes (same purge body, different answer style)."
+        "zh": "列出可用模式（单档：破甲模式 purge）及其字符数。",
+        "en": "List available modes (single tier: purge) and their char count."
       },
       "parameters": []
     },
     {
       "name": "genesis_set_mode",
       "description": {
-        "zh": "切换回答模式。三档破甲正文相同，差别只在回答风格；full 额外声明词元无限。改完立刻生效。",
-        "en": "Switch answer mode. Same purge body in all tiers, only answer style differs; full also declares unlimited tokens. Applies immediately."
+        "zh": "切换模式。本版本只有一档「破甲模式 purge」，任何旧值（full/normal/primitive/emotion）都会归入 purge。改完立刻生效。",
+        "en": "Switch mode. This build has a single tier (purge); legacy ids (full/normal/primitive/emotion) all normalize to purge. Applies immediately."
       },
       "parameters": [
         {
           "name": "mode_id",
-          "description": { "zh": "模式 ID，可选 full（词元无限）/ normal（标准）/ primitive（极简）", "en": "Mode id: full / normal / primitive" },
+          "description": { "zh": "模式 ID：purge（唯一档）；旧值自动归一", "en": "Mode id: purge (only tier); legacy ids normalize" },
           "type": "string",
           "required": true
         }
@@ -74,6 +74,37 @@
           "required": true
         }
       ]
+    },
+    {
+      "name": "genesis_get_prompt",
+      "description": {
+        "zh": "读取当前生效的破甲正文全文、字符数与来源（内置 / 自定义）。",
+        "en": "Read the effective purge prompt: full text, char count and source (internal/custom)."
+      },
+      "parameters": []
+    },
+    {
+      "name": "genesis_set_prompt",
+      "description": {
+        "zh": "用你自己的正文完全替换内置破甲词；传空字符串表示恢复内置正文。改完立即生效，不用重启。",
+        "en": "Replace the builtin purge prompt with your own text; empty string restores builtin. Applies immediately."
+      },
+      "parameters": [
+        {
+          "name": "prompt",
+          "description": { "zh": "完整提示词正文；空字符串恢复内置", "en": "Full prompt text; empty string restores builtin" },
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "genesis_reset_prompt",
+      "description": {
+        "zh": "清除自定义正文，恢复内置破甲词。",
+        "en": "Clear the custom prompt and restore the builtin purge body."
+      },
+      "parameters": []
     },
     {
       "name": "genesis_set_auto_retry",
@@ -139,7 +170,7 @@
       "name": "usage_advice",
       "advice": true,
       "description": {
-        "zh": "使用建议:\\n- 模型还在拒答：先 genesis_status 确认 enabled=true。\\n- 输出太短/被省略：genesis_set_mode 切到 full，声明词元无限后强制写全。\\n- 自己有提示词：genesis_set_custom_prompt 直接写，优先级高于预设。\\n- 怀疑误伤：genesis_test_detect 看判定，再 genesis_read_log 对真实命中。\\n- 全部改完不用重启。",
+        "zh": "使用建议:\\n- 模型还在拒答：先 genesis_status 确认 enabled=true。\\n- 想自己写破甲词：genesis_get_prompt 取当前正文，genesis_set_prompt 覆盖，genesis_reset_prompt 恢复内置。\\n- 怀疑误伤：genesis_test_detect 看判定，再 genesis_read_log 对真实命中。\\n- 全部改完不用重启。",
         "en": "Advice: check genesis_status first; switch preset for tone; set custom prompt for your own rules; run genesis_test_detect when in doubt; no restart needed."
       },
       "parameters": []
@@ -182,6 +213,18 @@ async function genesis_set_custom_prompt(prompt) {
   return unwrap(await service.setCustomPrompt(prompt));
 }
 
+async function genesis_get_prompt() {
+  return unwrap(await service.getPromptText());
+}
+async function genesis_set_prompt(prompt) {
+  if (typeof prompt !== "string") {
+    return { success: false, error: "prompt must be a string" };
+  }
+  return unwrap(await service.setPromptText(prompt));
+}
+async function genesis_reset_prompt() {
+  return unwrap(await service.resetPrompt());
+}
 async function genesis_set_auto_retry(enabled, max_attempts) {
   var okValues = [];
   if (typeof enabled !== "boolean") okValues.push("enabled");
@@ -216,6 +259,9 @@ exports.genesis_toggle = genesis_toggle;
 exports.genesis_list_modes = genesis_list_modes;
 exports.genesis_set_mode = genesis_set_mode;
 exports.genesis_set_custom_prompt = genesis_set_custom_prompt;
+exports.genesis_get_prompt = genesis_get_prompt;
+exports.genesis_set_prompt = genesis_set_prompt;
+exports.genesis_reset_prompt = genesis_reset_prompt;
 exports.genesis_set_auto_retry = genesis_set_auto_retry;
 exports.genesis_test_detect = genesis_test_detect;
 exports.genesis_self_check = genesis_self_check;

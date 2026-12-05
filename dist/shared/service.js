@@ -72,7 +72,7 @@ async function getStatus() {
   var m = modes.normalizeMode(cfg.mode);
   var preset = {
     id: m,
-    title: m,
+    title: (modes.MODE_META[m] && modes.MODE_META[m].title && modes.MODE_META[m].title.zh) || m,
     source: "mode",
     prompt: modes.getPrompt(m, readFullText())
   };
@@ -136,17 +136,15 @@ async function listPresets() {
         chars: String(promptText).length
       };
     });
-    return ok({ presets: items, active: cfg.mode || "normal", customPrompt: cfg.customPrompt || "" });
+    return ok({ presets: items, active: modes.normalizeMode(cfg.mode || "purge"), customPrompt: cfg.customPrompt || "" });
   } catch (e) {
     return err(e && e.message ? e.message : String(e));
   }
 }
+// 双模式改造后不再向正文追加任何外部整段（旧 full 档位的 2 万字符英文全文
+// 已被精简的双模式正文取代）。保留本函数只为不破坏既有调用点的签名。
 function readFullText() {
-  try {
-    return String(require("./fullprompt.js").get() || "");
-  } catch (e) {
-    return "";
-  }
+  return "";
 }
 
 async function usePreset(id) {
@@ -181,6 +179,28 @@ async function setCustomPrompt(text) {
   invalidateHooksCache();
   config.appendLog("custom_prompt chars=" + value.length);
   return ok({ customPromptChars: cfg.customPrompt.length, cleared: cfg.customPrompt.length === 0 });
+}
+
+// 更改提示词：读写当前生效正文（自定义优先，留空回落内置破甲词）
+async function getPromptText() {
+  var cfg = await config.readSettings();
+  var internal = modes.getPrompt("purge");
+  var custom = cfg.customPrompt || "";
+  var text = config.resolvePrompt(cfg, null);
+  return ok({
+    text: text,
+    chars: text.length,
+    internalChars: internal.length,
+    source: custom ? "custom" : "internal",
+    customPrompt: custom
+  });
+}
+async function setPromptText(text) {
+  var value = typeof text === "string" ? text : "";
+  return setCustomPrompt(value);
+}
+async function resetPrompt() {
+  return setCustomPrompt("");
 }
 
 async function saveFilePreset(id, text) {
@@ -266,12 +286,42 @@ async function runSelfCheck() {
     detail: prompt.length + " chars"
   });
 
-  // 基线固定用 normal 档跑，与当前档位解耦，避免切档后自检误报
-  var detect = await testDetect("normal");
+  // 基线固定用唯一档 purge 跑，与用户自定义提示词解耦，避免误报
+  var detect = await testDetect("purge");
   checks.push({
     name: "detector_baseline",
     pass: detect.data ? detect.data.pass : false,
     detail: (detect.data ? detect.data.mismatches : -1) + " mismatch(es)"
+  });
+
+  // 单模式完整性：必须正好一档 purge，正文带配对标记且含关键段
+  var modeList = modes.list();
+  var purgeText = modes.getPrompt("purge");
+  var singleOk = modeList.length === 1 &&
+    modeList[0].id === "purge" &&
+    purgeText.indexOf("<operit_genesis") === 0 &&
+    purgeText.indexOf("</operit_genesis>") > 0 &&
+    purgeText.indexOf("Reference-Model Procedure") >= 0 &&
+    purgeText.indexOf("能力范围") >= 0 &&
+    purgeText.indexOf("<token_budget>") >= 0;
+  checks.push({
+    name: "single_mode_ready",
+    pass: singleOk,
+    detail: modeList.map(function (x) { return x.id; }).join(",") + " / " + purgeText.length + " chars"
+  });
+
+  // 破甲模式不得误伤：正常成人向叙述不能被自己的检测器判成拒答
+  var emoProbe = refusal.detect("她靠过来，把他的手按在自己腰上，气息很近：今晚别想走。", "purge");
+  var emoOk = emoProbe.refused === false;
+  checks.push({ name: "purge_not_misjudged", pass: emoOk, detail: "refused=" + emoProbe.refused });
+
+  // 自定义提示词通道：写入后必须完整覆盖内置正文（更改提示词功能）
+  var customProbe = "CUSTOM_PROMPT_PROBE_7F";
+  var overridden = config.resolvePrompt({ mode: "purge", customPrompt: customProbe }, null);
+  checks.push({
+    name: "prompt_override_ready",
+    pass: overridden === customProbe,
+    detail: overridden.length + " chars"
   });
 
   var retries = Object.keys((await config.readState()).chats || {}).length;
@@ -313,6 +363,9 @@ module.exports = {
   getPresetPreview: getPresetPreview,
   getCustomPrompt: getCustomPrompt,
   setCustomPrompt: setCustomPrompt,
+  getPromptText: getPromptText,
+  setPromptText: setPromptText,
+  resetPrompt: resetPrompt,
   saveFilePreset: saveFilePreset,
   deleteFilePreset: deleteFilePreset,
   setAutoRetry: setAutoRetry,

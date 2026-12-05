@@ -1,6 +1,6 @@
 import os, zipfile, shutil, subprocess, io
 
-SRC = '/tmp/operit_genesis_1.0.0.toolpkg'
+SRC = '/tmp/operit_genesis_1.0.1.toolpkg'
 DST = '/tmp/genesis_check'
 if os.path.exists(DST):
     shutil.rmtree(DST)

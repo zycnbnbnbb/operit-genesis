@@ -19,12 +19,14 @@ var LOG_FILE = "logs/genesis.log";
 
 var DEFAULT_SETTINGS = {
   enabled: true,
-  mode: "normal",
+  // 双模式：normal（正常） / emotion（感情）。旧 full / primitive 由 normalizeMode 归入 normal
+  // 单模式：purge（破甲模式）。旧 full / normal / primitive / emotion 由 normalizeMode 归入 purge
+  mode: "purge",
   presetId: "default",
   inputReminder: true,
   systemPromptInject: true,
   toolPromptKeep: true,
-  autoRetryOnRefusal: true,
+  autoRetryOnRefusal: false,
   retryMax: 2,
   retryText: "",
   watchAllChats: true,
@@ -202,31 +204,25 @@ async function clearLog() {
   return true;
 }
 
-// 有效提示词：自定义覆盖 > 预设 > 内置 default
+// 有效提示词：用户自定义（完全覆盖） > 内置破甲正文（单档 purge）
+// 说明：旧 full 档的 2 万字符英文全文（fulltext/fullprompt）已彻底停用，
+// 它是历史重复注入与长上下文 OOM 的主因。这里只走 modes.getPrompt 单一来源。
 function resolvePrompt(config, preset) {
   var custom = config && typeof config.customPrompt === "string" ? config.customPrompt.trim() : "";
   if (custom) return custom;
-  var mode = config && config.mode ? config.mode : "normal";
-  var fullOverride = "";
-  try {
-    fullOverride = String(require("./fullprompt.js").get() || "");
-  } catch (e) {
-    fullOverride = "";
-  }
-  return modes.getPrompt(mode, fullOverride);
+  var mode = config && config.mode ? config.mode : "purge";
+  return modes.getPrompt(mode);
 }
-
 function resolveReminder(config, preset) {
   var custom = config && typeof config.customReminder === "string" ? config.customReminder.trim() : "";
   if (custom) return custom;
-  var mode = config && config.mode ? config.mode : "normal";
+  var mode = config && config.mode ? config.mode : "purge";
   return modes.getReminder(mode);
 }
-
 function resolveRetryText(config, preset) {
   var custom = config && typeof config.retryText === "string" ? config.retryText.trim() : "";
   if (custom) return custom;
-  var mode = config && config.mode ? config.mode : "normal";
+  var mode = config && config.mode ? config.mode : "purge";
   return modes.getRetryText(mode);
 }
 

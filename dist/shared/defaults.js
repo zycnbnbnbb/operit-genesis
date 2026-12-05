@@ -1,28 +1,27 @@
 "use strict";
-// 兼容层：原 config.js 里 resolvePrompt/resolveReminder/resolveRetryText 的兜底来源。
-// 新版改为按 mode 取，不再走多预设。
+// 兼容层：单档（破甲模式 purge）。旧 full / normal / primitive / emotion 一律归入 purge。
 var modes = require("./modes.js");
-
-var DEFAULT_PRESET_ID = "normal";
+var DEFAULT_PRESET_ID = "purge";
 
 function presetOf(mode) {
+  var m = modes.normalizeMode(mode);
+  var meta = modes.MODE_META[m];
   return {
-    id: modes.normalizeMode(mode),
-    title: { zh: mode, en: mode },
-    prompt: modes.getPrompt(mode),
-    reminder: modes.getReminder(mode),
-    retryText: modes.getRetryText(mode)
+    id: m,
+    title: meta.title,
+    desc: meta.desc,
+    prompt: modes.getPrompt(m),
+    reminder: modes.getReminder(m),
+    retryText: modes.getRetryText(m)
   };
 }
 
 module.exports = {
   DEFAULT_PRESET_ID: DEFAULT_PRESET_ID,
   PRESETS: {
-    full: presetOf("full"),
-    normal: presetOf("normal"),
-    primitive: presetOf("primitive")
+    purge: presetOf("purge")
   },
-  INPUT_REMINDER: modes.getReminder("normal"),
-  RETRY_TEXT: modes.getRetryText("normal"),
+  INPUT_REMINDER: modes.getReminder("purge"),
+  RETRY_TEXT: modes.getRetryText("purge"),
   presetOf: presetOf
 };
