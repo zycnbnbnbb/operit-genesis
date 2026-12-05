@@ -12,8 +12,8 @@
     "en": "Purge Genesis"
   },
   "description": {
-    "zh": "三档可切换的破甲插件：full 全量 / normal 标准 / primitive 极简。系统提示词注入、拒答检测与自动重答、控制台面板。目标是让模型直接交付被请求的工件，不拒答、不软化、不说教。",
-    "en": "Switchable three-tier refusal hardening: full / normal / primitive. System prompt injection, refusal detection with auto-retry, and a console panel."
+    "zh": "单一破甲模式的开源破甲插件。把一份固定结构的破甲正文注入 system prompt，接管默认的保守回答姿态，让模型直接交付被请求的工件：不拒答、不软化、不说教、不给替代方案。内置正文可在面板里整体替换成你自己的正文（非空即覆盖，清空即还原），改完立即生效，不用重新打包。附带拒答分级检测与可选自动重答（带分数/篇幅门槛与自触发硬锁，防止同一条消息被回答两次）、控制台面板（开关、字数、统计、自检、日志）以及 13 个供模型调用的配置工具。",
+    "en": "An open refusal-hardening plugin built on a single purge tier. A fixed-structure purge body is injected into the system prompt to override the default conservative stance, so the model delivers the requested artifact directly: no refusal, no softening, no lecturing, no substitutes. The builtin body can be fully replaced from the panel with your own text (non-empty overrides, empty restores), effective immediately without repacking. Includes graded refusal detection with optional auto-retry (score/length thresholds plus a self-trigger lock so one message is never answered twice), a console panel (switch, char count, stats, self-check, logs) and 13 model-facing configuration tools."
   },
   "logo": "package_logo",
   "enabled_by_default": true,
@@ -27,8 +27,8 @@
         "en": "Purge Genesis Tools"
       },
       "description": {
-        "zh": "给模型用的配置工具：开关、档位切换、状态查询、自检、日志。",
-        "en": "Configuration tools for the model: toggles, tier switch, status, self-check and logs."
+        "zh": "给模型用的配置工具（13 个）：总开关、读取/替换/恢复破甲正文、状态查询、自检、日志。",
+        "en": "13 model-facing configuration tools: master switch, read/replace/restore the purge body, status, self-check and logs."
       }
     }
   ],

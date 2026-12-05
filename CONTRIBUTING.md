@@ -3,7 +3,7 @@
 ## 提交前必过
 
 ```bash
-node verify.js      # 必须 PASS: 213  FAIL: 0
+node verify.js      # 必须 PASS: 218  FAIL: 0
 node test_persist.js # 必须 PASS
 python3 recheck.py  # 必须 213/0, EXIT 0
 ```

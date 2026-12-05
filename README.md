@@ -2,7 +2,7 @@
 
 > Operit 破甲插件（ToolPkg）—— 单一破甲模式 + 提示词注入 + 提示词可改 + 拒答重试。
 
-![version](https://img.shields.io/badge/version-1.0.1-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![verify](https://img.shields.io/badge/verify-213%20passed-brightgreen)
+![version](https://img.shields.io/badge/version-1.0.1-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![verify](https://img.shields.io/badge/verify-218%20passed-brightgreen)
 
 ## 这是什么
 
@@ -55,10 +55,10 @@ v1.0.1 把 `full` / `normal` / `primitive` / `emotion` 四个旧档位全部合�
 ## 开发与自检
 
 ```bash
-node verify.js          # 端到端自校验，期望 PASS: 213  FAIL: 0
+node verify.js          # 端到端自校验，期望 PASS: 218  FAIL: 0
 node test_persist.js    # 存档持久化回归，期望 PASS
 python3 pack.py         # 打包，产出 /tmp/operit_genesis_1.0.1.toolpkg（26 文件，约 72 KB）
-python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 213  FAIL: 0
+python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 218  FAIL: 0
 ```
 
 ## 目录结构
@@ -75,7 +75,7 @@ python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 213  FAI
 | `dist/ui/dashboard/index.ui.js` | 插件界面：一屏到底布局 |
 | `dist/packages/genesis_tools.js` | 暴露给模型的 13 个工具 |
 | `prompts/dsh-prompt.md` | 破甲正文人读版（与 `PURGE_PROMPT` 一致） |
-| `verify.js` | 213 条断言，伪造宿主全覆盖 |
+| `verify.js` | 218 条断言，伪造宿主全覆盖 |
 | `test_persist.js` | 存档持久化回归 |
 | `pack.py` / `recheck.py` | 打包与干净目录复校验 |
 

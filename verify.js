@@ -98,6 +98,11 @@ ok("ui module 文件存在", fs.existsSync(ROOT_DIR + "/" + uiMod.screen));
 // ---------- 3. manifest 校验 ----------
 console.log("\n== 2. manifest.json ==");
 ok("schema_version = 1", manifest.schema_version === 1);
+ok("manifest 描述不再提三档", (manifest.description.zh || "").indexOf("三档") < 0 && (manifest.description.en || "").indexOf("three-tier") < 0);
+ok("manifest 描述提到单一破甲模式", (manifest.description.zh || "").indexOf("单一破甲模式") >= 0);
+ok("manifest 描述提到提示词可替换", (manifest.description.zh || "").indexOf("替换") >= 0);
+ok("子包描述不再提档位切换", (manifest.subpackages[0].description.zh || "").indexOf("档位切换") < 0);
+ok("quick-start 介绍为单档", require("fs").readFileSync(ROOT_DIR + "/resources/quick-start.md", "utf8").indexOf("三档") < 0);
 ok("toolpkg_id 合法", /^[a-z0-9_.]+$/.test(manifest.toolpkg_id), manifest.toolpkg_id);
 ok("main 存在", fs.existsSync(ROOT_DIR + "/" + manifest.main), manifest.main);
 manifest.resources.forEach(rs => {

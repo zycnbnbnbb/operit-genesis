@@ -13,7 +13,7 @@ var service = require("../../shared/service.js");
 var TEXT = {
   zh: {
     title: "破甲 · Genesis",
-    subtitle: "单档破甲模式。写自己的正文或直接用内置。",
+    subtitle: "单一破甲模式：内置正文直接用，也可整体替换成你自己的。",
     stateOn: "运行中",
     stateOff: "已停止",
     master: "总开关",
@@ -70,7 +70,7 @@ var TEXT = {
   },
   en: {
     title: "Purge · Genesis",
-    subtitle: "Single purge tier. Use the builtin body or write your own.",
+    subtitle: "Single purge tier: use the builtin body, or fully replace it with your own.",
     stateOn: "Running",
     stateOff: "Stopped",
     master: "Master switch",
