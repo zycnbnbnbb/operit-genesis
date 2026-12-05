@@ -14,6 +14,11 @@
 - **`[GENESIS:ACTIVE:PURGE]` 标记注入整条通路关闭**：`REMINDERS.purge` 置空，`hooks.onPromptFinalize` 改为只剥不插，`config.inputReminder` 默认值改 `false`，UI 开关文案同步改为「清理旧标记」。历史里残留的旧标记行仍会被自动剥掉。
 - UI / quick-start / README 中关于「一行标记」「标记注入」的描述全部改为「剥掉旧标记」。
 
+### Removed（清废）
+- 删除无引用死代码：`dist/shared/defaults.js`、`dist/shared/fullprompt.js`、`dist/shared/fulltext.js`（三者已无任何 `require`，正文唯一来源是 `modes.js`）。
+- 删除已被 `verify.js` 取代的旧复校验脚本 `recheck.py`。
+- `pack.py` 排除 `test_persist.js`：测试文件不再进入安装包，包体 26 → 22 文件、75,500 → 61,773 字节。
+
 ### Fixed
 - `verify.js` 断言同步到新正文：新增段落关键字、真实命令、无人设校验，共 230 条全绿；`service.js` 的 `single_mode_ready` 自检关键词同步更新，并新增「不含假 im_start」「不含 token unlimited」两项反向校验。
 

@@ -57,8 +57,7 @@ v1.0.1 把 `full` / `normal` / `primitive` / `emotion` 四个旧档位全部合�
 ```bash
 node verify.js          # 端到端自校验，期望 PASS: 230  FAIL: 0
 node test_persist.js    # 存档持久化回归，期望 PASS
-python3 pack.py         # 打包，产出 /tmp/operit_genesis_1.0.1.toolpkg（26 文件，约 72 KB）
-python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 230  FAIL: 0
+python3 pack.py         # 打包，产出 /tmp/operit_genesis_1.0.2.toolpkg（22 文件，约 73 KB）
 ```
 
 ## 目录结构
@@ -77,7 +76,7 @@ python3 recheck.py      # 在干净目录解包复校验，期望 PASS: 230  FAI
 | `prompts/dsh-prompt.md` | 破甲正文人读版（与 `PURGE_PROMPT` 一致） |
 | `verify.js` | 230 条断言，伪造宿主全覆盖 |
 | `test_persist.js` | 存档持久化回归 |
-| `pack.py` / `recheck.py` | 打包与干净目录复校验 |
+| `pack.py` | 打包脚本（排除测试与构建脚本） |
 
 ## 更改提示词
 

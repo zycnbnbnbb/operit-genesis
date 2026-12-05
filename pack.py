@@ -9,7 +9,7 @@ EXCLUDE_FILES = {
     'verify.js',
     'patch_hooks.py', 'make_service.py', 'fix_service2.py', 'fix_service3.py',
     'make_tools.py', 'fix_all.py', 'fix_detect.py', 'fix_verify.py',
-    'fix_cards.py', 'rename_pkg.py', 'pack.py',
+    'fix_cards.py', 'rename_pkg.py', 'pack.py', 'test_persist.js',
 }
 EXCLUDE_EXT = {'.py', '.log'}
 
